@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Arts Fest Management System</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --secondary: #06b6d4;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 260px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.2rem;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 10px 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-links li a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text);
+            text-decoration: none;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .nav-links li a:hover, .nav-links li a.active {
+            background: #e0e7ff;
+            color: var(--primary);
+            border-left: 4px solid var(--primary);
+        }
+
+        .logout-btn {
+            padding: 15px 20px;
+            background: #fee2e2;
+            color: var(--danger);
+            border: none;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex-grow: 1;
+            padding: 30px;
+            max-width: 1200px;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        /* Forms & Inputs */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            background: var(--primary);
+            transition: 0.2s;
+        }
+
+        .btn:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); }
+        .btn-success { background: var(--success); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th { background: #f1f5f9; }
+
+        /* Login Screen */
+        .login-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .login-card h2 { text-align: center; margin-bottom: 20px; color: var(--primary); }
+
+        /* Result Poster Design */
+        .poster-wrapper {
+            background: white;
+            border: 8px solid var(--primary);
+            padding: 30px;
+            margin: 20px 0;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .poster-header { border-bottom: 2px dashed var(--primary); padding-bottom: 15px; margin-bottom: 20px; }
+        .poster-header h1 { color: var(--primary-dark); text-transform: uppercase; letter-spacing: 1px; }
+        .poster-header h2 { color: var(--secondary); margin-top: 5px; font-size: 1.2rem; }
+
+        .poster-body { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; margin-bottom: 20px; }
+        .poster-item { background: #f8fafc; padding: 10px; border-radius: 6px; border-left: 4px solid var(--primary); }
+        .poster-item span { display: block; font-size: 0.8rem; color: #64748b; font-weight: bold; }
+        .poster-item strong { font-size: 1.1rem; color: var(--text); }
+
+        .poster-winner {
+            grid-column: span 2;
+            background: #f0fdf4;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            text-align: center;
+        }
+        .poster-winner strong { font-size: 1.5rem; color: #15803d; }
+
+        /* Print Media Styles */
+        @media print {
+            body * { visibility: hidden; }
+            .printable-area, .printable-area * { visibility: visible; }
+            .printable-area { position: absolute; left: 0; top: 0; width: 100%; border: none; }
+            .sidebar, .btn, .search-box, .no-print { display: none !important; }
+            .main-content { margin-left: 0; padding: 0; }
+        }
+
+        /* Leaderboard Cards */
+        .leaderboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 25px; }
+        .group-card { background: white; padding: 20px; border-radius: 8px; text-align: center; border-top: 5px solid var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .group-card h3 { font-size: 1.2rem; color: var(--text); }
+        .group-card .points { font-size: 2.5rem; font-weight: bold; color: var(--primary); margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="login-overlay">
+        <div class="login-card">
+            <h2>Arts Fest Login</h2>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Select Role</label>
+                <select id="login-role" onchange="toggleLoginFields()">
+                    <option value="participant">Participant</option>
+                    <option value="group_leader">Group Leader</option>
+                    <option value="official">Official Team</option>
+                </select>
+            </div>
+
+            <div id="group-select-field" class="form-group" style="margin-bottom: 15px; display: none;">
+                <label>Select Group</label>
+                <select id="login-group"></select>
+            </div>
+
+            <div id="password-field" class="form-group" style="margin-bottom: 20px; display: none;">
+                <label>Password</label>
+                <input type="password" id="login-password" placeholder="Enter password">
+            </div>
+
+            <button class="btn" style="width: 100%;" onclick="handleLogin()">Login</button>
+        </div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>School Arts Fest</h2>
+            <div id="user-badge" class="role-badge">Guest</div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="showPage('points-page')">🏆 Group Points</a></li>
+            <li><a href="#" onclick="showPage('results-page')">📜 Published Results</a></li>
+            <li class="official-only"><a href="#" onclick="showPage('categories-page')">🏷️ Categories</a></li>
+            <li class="official-only"><a href="#" onclick="showPage('groups-page')">🚩 Manage Groups</a></li>
+            <li class="official-only"><a href="#" onclick="showPage('competitions-page')">🎭 Competitions</a></li>
+            <li class="admin-group-only"><a href="#" onclick="showPage('students-page')">👨‍🎓 Students</a></li>
+            <li class="group-only"><a href="#" onclick="showPage('registration-page')">📝 Registration</a></li>
+            <li class="official-only"><a href="#" onclick="showPage('marks-page')">📊 Marks & Results</a></li>
+        </ul>
+        <button class="logout-btn" onclick="logout()">Logout / Switch Role</button>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-content">
+
+        <!-- 1. GROUP POINTS PAGE -->
+        <div id="points-page" class="page">
+            <div class="card">
+                <h3>🏆 Group Leaderboard</h3>
+                <div id="leaderboard-grid" class="leaderboard"></div>
+            </div>
+        </div>
+
+        <!-- 2. PUBLISHED RESULTS PAGE -->
+        <div id="results-page" class="page" style="display:none;">
+            <div class="card no-print">
+                <h3>📜 Search Published Results</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Search Category</label>
+                        <select id="search-category-select">
+                            <option value="">-- All Categories --</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="renderPublishedResults()">Search Results</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="results-poster-container"></div>
+        </div>
+
+        <!-- 3. CATEGORIES PAGE (OFFICIAL ONLY) -->
+        <div id="categories-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Add New Category</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category Name</label>
+                        <input type="text" id="cat-name" placeholder="e.g. Sub Junior, Senior, Class 1">
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="addCategory()">Save Category</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Existing Categories</h3>
+                <table>
+                    <thead><tr><th>Category Name</th><th>Action</th></tr></thead>
+                    <tbody id="category-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. GROUPS PAGE (OFFICIAL ONLY) -->
+        <div id="groups-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Manage Groups</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Group Name</label>
+                        <input type="text" id="group-name" placeholder="e.g. Red, Blue, Green">
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned Category</label>
+                        <select id="group-category-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Group Leader Password</label>
+                        <input type="password" id="group-password" placeholder="Set Password">
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="addGroup()">Add Group</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Group List</h3>
+                <table>
+                    <thead><tr><th>Group Name</th><th>Category</th><th>Action</th></tr></thead>
+                    <tbody id="group-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 5. COMPETITIONS PAGE (OFFICIAL ONLY) -->
+        <div id="competitions-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Add Competition</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Competition Name</label>
+                        <input type="text" id="comp-name" placeholder="e.g. Folk Dance, Light Music">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="comp-category-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="comp-gender">
+                            <option value="Mixed">Mixed</option>
+                            <option value="Boys">Boys</option>
+                            <option value="Girls">Girls</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Participants / Group</label>
+                        <input type="number" id="comp-max" value="1">
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="addCompetition()">Add Competition</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Competitions List</h3>
+                <table>
+                    <thead><tr><th>Name</th><th>Category</th><th>Gender</th><th>Max Limits</th><th>Action</th></tr></thead>
+                    <tbody id="comp-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 6. STUDENTS PAGE -->
+        <div id="students-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Add Student</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="student-name">
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID/Admission No</label>
+                        <input type="text" id="student-id">
+                    </div>
+                    <div class="form-group">
+                        <label>Class</label>
+                        <input type="text" id="student-class">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select id="student-gender">
+                            <option value="Boys">Boy</option>
+                            <option value="Girls">Girl</option>
+                        </select>
+                    </div>
+                    <div id="student-group-container" class="form-group">
+                        <label>Group</label>
+                        <select id="student-group-select"></select>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="addStudent()">Save Student</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Student Directory</h3>
+                <table>
+                    <thead><tr><th>ID</th><th>Name</th><th>Class</th><th>Gender</th><th>Group</th><th>Action</th></tr></thead>
+                    <tbody id="student-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 7. REGISTRATION PAGE (GROUP LEADER ONLY) -->
+        <div id="registration-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Register Student for Competition</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Competition</label>
+                        <select id="reg-comp-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Student</label>
+                        <select id="reg-student-select"></select>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button class="btn" onclick="registerStudent()">Register</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>My Group Registrations</h3>
+                <table>
+                    <thead><tr><th>Competition</th><th>Student Name</th><th>Action</th></tr></thead>
+                    <tbody id="reg-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 8. MARKS & RESULTS MANAGEMENT (OFFICIAL ONLY) -->
+        <div id="marks-page" class="page" style="display:none;">
+            <div class="card">
+                <h3>Enter Marks & Position</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Competition</label>
+                        <select id="marks-comp-select" onchange="loadParticipantsForMarks()"></select>
+                    </div>
+                </div>
+                <div id="marks-entry-area"></div>
+            </div>
+            <div class="card">
+                <h3>Publish Results</h3>
+                <table>
+                    <thead><tr><th>Competition</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody id="publish-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA STORE INITIALIZATION ---
+        const DB_KEY = 'SCHOOL_ARTS_FEST_DB_V2';
+        let db = JSON.parse(localStorage.getItem(DB_KEY)) || {
+            config: { officialPassword: 'admin', schoolName: 'GOVT HIGHER SECONDARY SCHOOL' },
+            categories: ['Sub Junior', 'Junior', 'Senior'],
+            groups: [
+                { name: 'Red', category: 'Junior', password: 'red' },
+                { name: 'Blue', category: 'Junior', password: 'blue' }
+            ],
+            competitions: [],
+            students: [],
+            registrations: [],
+            marks: [],
+            publishedComps: []
+        };
+
+        function saveData() {
+            localStorage.setItem(DB_KEY, JSON.stringify(db));
+        }
+
+        // --- AUTHENTICATION & ROLE MANAGEMEN
